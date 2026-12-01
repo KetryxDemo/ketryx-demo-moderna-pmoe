@@ -1,0 +1,108 @@
+name: CI/CD Build
+
+# Runs the automated tests on every push and pull request and reports the
+# results to Ketryx as automated test evidence for the PMOE validation. Each
+# test name carries @tests:<functional requirement> tags, so Ketryx links every
+# result to the requirement (and spec) it verifies. Also reports an SPDX SBOM
+# so Ketryx can track third-party components (GAMP 5 supplier management).
+#
+# Repo config: vars KETRYX_URL, KETRYX_PROJECT; secret KETRYX_API_KEY.
+
+on:
+  pull_request:
+  workflow_dispatch:
+  push:
+    branches:
+      - '**'
+
+jobs:
+  test:
+    name: Unit tests (Jest)
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Node 20
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Type check
+        run: npm run typecheck
+
+      - name: Run tests with JUnit and coverage output
+        run: npm run test:ci
+
+      - name: Upload test results
+        uses: actions/upload-artifact@v4
+        if: success() || failure()
+        with:
+          name: test-results
+          path: |
+            test-results/
+            coverage/lcov.info
+          retention-days: 7
+          if-no-files-found: error
+
+      - name: Report test results to Ketryx
+        uses: Ketryx/ketryx-github-action@v1
+        if: success() || failure()
+        with:
+          ketryx-url: ${{ vars.KETRYX_URL }}
+          project: ${{ vars.KETRYX_PROJECT }}
+          api-key: ${{ secrets.KETRYX_API_KEY }}
+          commit-sha: ${{ github.event.pull_request.head.sha || github.sha }}
+          build-name: ci-jest
+          test-junit-path: test-results/jest-junit.xml
+          coverage-lcov-path: coverage/lcov.info
+
+  create-sbom:
+    name: SBOM
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Generate SBOM
+        uses: anchore/sbom-action@v0
+        with:
+          path: ./
+          format: spdx-json
+          output-file: sbom.spdx.json
+
+      - name: Report SPDX SBOM to Ketryx
+        uses: Ketryx/ketryx-github-action@v1
+        if: success() || failure()
+        with:
+          ketryx-url: ${{ vars.KETRYX_URL }}
+          project: ${{ vars.KETRYX_PROJECT }}
+          api-key: ${{ secrets.KETRYX_API_KEY }}
+          commit-sha: ${{ github.event.pull_request.head.sha || github.sha }}
+          build-name: ci-sbom
+          spdx-json-path: sbom.spdx.json
+
+  # Advisory: shows whether the Ketryx version this commit belongs to is fully
+  # approved. Draft versions are expected to be open during development.
+  check-pr:
+    name: Ketryx release status
+    runs-on: ubuntu-latest
+    if: github.event_name == 'pull_request'
+    continue-on-error: true
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Check version status in Ketryx
+        uses: Ketryx/ketryx-github-action@v1
+        with:
+          ketryx-url: ${{ vars.KETRYX_URL }}
+          project: ${{ vars.KETRYX_PROJECT }}
+          api-key: ${{ secrets.KETRYX_API_KEY }}
+          commit-sha: ${{ github.event.pull_request.head.sha || github.sha }}
+          build-name: check-pr
+          check-release-status: true
