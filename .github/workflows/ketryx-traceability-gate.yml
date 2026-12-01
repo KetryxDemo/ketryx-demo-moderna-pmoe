@@ -7,7 +7,7 @@ name: Ketryx traceability gate
 #
 #   Stage 1 (static)  .github/scripts/trace-gate.mjs lints every GxP file the PR
 #                     touches (src/, specs/, tests/) for Ketryx trace tags and
-#                     resolvable targets (no unfilled {{ID}} placeholders).
+#                     resolvable targets (no unfilled id placeholders).
 #   Stage 2 (Ketryx)  a HIDDEN Ketryx version pinned to the PR head commit is
 #                     read back to prove each touched item landed with an
 #                     upstream trace to a functional requirement and test
