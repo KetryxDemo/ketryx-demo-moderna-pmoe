@@ -154,7 +154,10 @@ export function proposeSlot(store: SchedulerStore, order: BatchOrder, snapshot: 
 
 /**
  * Records the planner's decision on a proposal and, for ACCEPT or CHANGE,
- * books the slot. This is the only path to a booking.
+ * books the slot. This is the only path to a booking. Confirmation is
+ * idempotent: repeating the decision already recorded (a double-click or a
+ * client retry) returns the existing result without booking or logging again,
+ * and a different decision on an already decided proposal is refused.
  *
  * @itemId:code-confirm-proposal
  * @itemTitle:"confirmProposal (TypeScript)"
@@ -170,6 +173,12 @@ export function confirmProposal(
   const proposal = store.proposals.get(proposalId);
   if (!proposal) throw new SchedulingError(`Unknown proposal ${proposalId}.`);
   if (!decision.plannerId) throw new SchedulingError('A planner must be identified to confirm a proposal.');
+
+  if (proposal.status === 'ACCEPTED' || proposal.status === 'CHANGED' || proposal.status === 'REJECTED') {
+    const existing = store.bookings.find((b) => b.proposalId === proposalId) ?? null;
+    if (isSameDecision(proposal, existing, decision)) return { proposal, booking: existing };
+    throw new SchedulingError(`Proposal ${proposalId} was already ${proposal.status.toLowerCase()}; create a new proposal to change the decision.`);
+  }
 
   if (decision.action === 'ACCEPT') {
     if (!proposal.slotId) throw new SchedulingError('A flagged proposal has no slot to accept; change or reject it.');
@@ -206,6 +215,8 @@ export function bookSlot(store: SchedulerStore, proposalId: string, slotId: stri
   if (proposal.status !== 'ACCEPTED' && proposal.status !== 'CHANGED') {
     throw new SchedulingError(`Booking refused: proposal ${proposalId} has not been confirmed by a planner.`);
   }
+  const existing = store.bookings.find((b) => b.proposalId === proposalId);
+  if (existing) return existing;
   const booking: Booking = Object.freeze({
     bookingId: `BK-${String(store.nextBooking++).padStart(5, '0')}`,
     proposalId,
@@ -228,6 +239,12 @@ export function bookSlot(store: SchedulerStore, proposalId: string, slotId: stri
  */
 export function getDecisionLog(store: SchedulerStore): readonly DecisionLogEntry[] {
   return Object.freeze(store.decisionLog.slice());
+}
+
+function isSameDecision(proposal: SlotProposal, booking: Booking | null, decision: PlannerDecision): boolean {
+  if (decision.action === 'ACCEPT') return proposal.status === 'ACCEPTED';
+  if (decision.action === 'REJECT') return proposal.status === 'REJECTED';
+  return proposal.status === 'CHANGED' && booking?.slotId === decision.slotId;
 }
 
 function logDecision(store: SchedulerStore, proposal: SlotProposal, decision: PlannerDecision, booking: Booking | null, now: Date): void {

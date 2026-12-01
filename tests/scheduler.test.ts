@@ -141,3 +141,41 @@ describe('Scheduler model version and planner decision are logged @tests:PMOE-16
     expect(() => { (log[0] as { plannerId: string }).plannerId = 'x'; }).toThrow(TypeError);
   });
 });
+
+describe('Regression: a repeated planner confirmation books only once @tests:{{AN-2}} @tests:{{FR-09}} @tests:spec-scheduler', () => {
+  it('creates one booking and one log entry when the planner double-clicks Confirm', () => {
+    const store = createSchedulerStore();
+    const p = proposeSlot(store, order, capacity);
+    const first = confirmProposal(store, p.proposalId, { plannerId: 'planner1', action: 'ACCEPT' }, at(1));
+    const second = confirmProposal(store, p.proposalId, { plannerId: 'planner1', action: 'ACCEPT' }, at(1));
+    expect(store.bookings).toHaveLength(1);
+    expect(second.booking).toEqual(first.booking);
+    expect(getDecisionLog(store)).toHaveLength(1);
+  });
+
+  it('returns the existing booking when the same change is confirmed twice', () => {
+    const store = createSchedulerStore();
+    const p = proposeSlot(store, order, capacity);
+    confirmProposal(store, p.proposalId, { plannerId: 'planner1', action: 'CHANGE', slotId: 'S-E' }, at(1));
+    const again = confirmProposal(store, p.proposalId, { plannerId: 'planner1', action: 'CHANGE', slotId: 'S-E' }, at(2));
+    expect(again.booking!.slotId).toBe('S-E');
+    expect(store.bookings).toHaveLength(1);
+  });
+
+  it('refuses a conflicting second decision on an already decided proposal', () => {
+    const store = createSchedulerStore();
+    const p = proposeSlot(store, order, capacity);
+    confirmProposal(store, p.proposalId, { plannerId: 'planner1', action: 'ACCEPT' }, at(1));
+    expect(() => confirmProposal(store, p.proposalId, { plannerId: 'planner1', action: 'CHANGE', slotId: 'S-E' }, at(2))).toThrow(/already accepted/);
+    expect(() => confirmProposal(store, p.proposalId, { plannerId: 'planner1', action: 'REJECT' }, at(2))).toThrow(/already accepted/);
+    expect(store.bookings).toHaveLength(1);
+  });
+
+  it('never creates a second booking for a proposal through bookSlot', () => {
+    const store = createSchedulerStore();
+    const p = proposeSlot(store, order, capacity);
+    const { booking } = confirmProposal(store, p.proposalId, { plannerId: 'planner1', action: 'ACCEPT' }, at(1));
+    expect(bookSlot(store, p.proposalId, 'S-B', 'planner1', at(2))).toEqual(booking);
+    expect(store.bookings).toHaveLength(1);
+  });
+});
