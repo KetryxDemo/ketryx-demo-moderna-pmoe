@@ -1,0 +1,29 @@
+{
+  "name": "pmoe-engine",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Personalized Medicine Orchestration Engine (PMOE) - an illustrative GxP computerized system used for a Ketryx CSV/CSA demo.",
+  "license": "UNLICENSED",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "test": "jest",
+    "test:ci": "jest --ci --coverage --reporters=default --reporters=jest-junit",
+    "typecheck": "tsc --noEmit",
+    "fill-ids": "node scripts/fill-ids.mjs"
+  },
+  "jest-junit": {
+    "outputDirectory": "test-results",
+    "outputName": "jest-junit.xml",
+    "addFileAttribute": "true"
+  },
+  "devDependencies": {
+    "@types/jest": "^29.5.14",
+    "@types/node": "^20.17.10",
+    "jest": "^29.7.0",
+    "jest-junit": "^16.0.0",
+    "ts-jest": "^29.2.5",
+    "typescript": "^5.7.2"
+  }
+}

@@ -1,0 +1,9 @@
+node_modules/
+coverage/
+test-results/
+sbom.spdx.json
+trace-gate-report.md
+.ketryx/
+.DS_Store
+*.log
+.env*

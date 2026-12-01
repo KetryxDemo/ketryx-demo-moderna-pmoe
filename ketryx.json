@@ -1,0 +1,6 @@
+{
+  "projectIds": [],
+  "sources": ["specs", "src", "tests"],
+  "languages": ["markdown", "js-ts"],
+  "apiBaseUrl": "https://demo.ketryx.com"
+}
