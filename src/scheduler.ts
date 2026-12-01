@@ -17,6 +17,12 @@
 
 export const SCHEDULER_MODEL_VERSION = 'pmoe-scheduler 2.3.0';
 
+/**
+ * Minimum time between a batch's expected release and the end of the dose
+ * window. Leaves room for shipment and site scheduling (change request CR-1).
+ */
+export const DOSE_WINDOW_END_BUFFER_HOURS = 48;
+
 export interface CapacitySlot {
   slotId: string;
   line: string;
@@ -112,8 +118,9 @@ export function createSchedulerStore(): SchedulerStore {
 
 /**
  * Proposes a manufacturing slot whose expected release falls within the
- * patient's dose window, picking the earliest such release. If no available
- * slot qualifies the order is flagged for the planner.
+ * patient's dose window and at least DOSE_WINDOW_END_BUFFER_HOURS before the
+ * window closes, picking the earliest such release. If no available slot
+ * qualifies the order is flagged for the planner.
  *
  * @itemId:code-propose-slot
  * @itemTitle:"proposeSlot (TypeScript)"
@@ -125,12 +132,13 @@ export function proposeSlot(store: SchedulerStore, order: BatchOrder, snapshot: 
   const windowStart = Date.parse(order.doseWindow.start);
   const windowEnd = Date.parse(order.doseWindow.end);
   if (!(windowStart < windowEnd)) throw new SchedulingError(`Order ${order.orderId} has an invalid dose window.`);
+  const latestRelease = windowEnd - DOSE_WINDOW_END_BUFFER_HOURS * 3600_000;
 
   const candidates = snapshot.slots
     .filter((s) => s.available)
     .filter((s) => {
       const release = Date.parse(s.expectedReleaseAt);
-      return release >= windowStart && release <= windowEnd;
+      return release >= windowStart && release <= latestRelease;
     })
     .sort((a, b) => Date.parse(a.expectedReleaseAt) - Date.parse(b.expectedReleaseAt) || a.slotId.localeCompare(b.slotId));
 
@@ -143,8 +151,8 @@ export function proposeSlot(store: SchedulerStore, order: BatchOrder, snapshot: 
     expectedReleaseAt: best ? best.expectedReleaseAt : null,
     status: best ? 'PROPOSED' : 'FLAGGED',
     reason: best
-      ? `Earliest release within the dose window (${candidates.length} candidate slot(s)).`
-      : 'No available slot releases within the dose window. Planner review required.',
+      ? `Earliest release within the dose window, at least ${DOSE_WINDOW_END_BUFFER_HOURS} h before it closes (${candidates.length} candidate slot(s)).`
+      : `No available slot releases within the dose window at least ${DOSE_WINDOW_END_BUFFER_HOURS} h before it closes. Planner review required.`,
     modelVersion: SCHEDULER_MODEL_VERSION,
     snapshotId: snapshot.snapshotId,
   };

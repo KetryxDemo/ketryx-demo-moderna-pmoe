@@ -16,9 +16,9 @@ The AI batch scheduler proposes a manufacturing slot for each patient batch from
 ### Slot proposal
 
 1. Inputs: the batch order (order ID, therapy ID, target dose window start and end in UTC) and a capacity snapshot (snapshot ID, capture time, slots with line, start time, expected release time and availability).
-2. A slot qualifies when it is available and its expected release time falls within the dose window (window start <= expected release <= window end).
+2. A slot qualifies when it is available and its expected release time falls within the dose window and at least 48 hours before the window closes (window start <= expected release <= window end - 48 h). The 48-hour buffer leaves time for shipment and site scheduling.
 3. The scheduler proposes the qualifying slot with the earliest expected release (ties broken by slot ID) and states how many slots qualified.
-4. When no slot qualifies, the order is `FLAGGED` for the planner with no proposed slot.
+4. When no slot qualifies, including a slot that would release inside the last 48 hours of the window, the order is `FLAGGED` for the planner with no proposed slot.
 5. Every proposal records the scheduler model version and the capacity snapshot ID.
 
 ### Planner confirmation
