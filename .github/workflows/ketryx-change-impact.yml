@@ -1,0 +1,145 @@
+name: Ketryx change impact
+
+# GxP change-impact assessment on every pull request (CSV/CSA change control).
+# Claude Code walks the blast radius of the diff through the Ketryx MCP server -
+# the functional requirements, specs, risks and test cases the touched code
+# traces to, one hop up and down - and posts ONE sticky PR comment: GxP impact,
+# impacted functional requirements and test cases, risks to re-assess, the
+# risk-based (CSA) testing to repeat, validation documents to regenerate, and
+# whether a change request is needed.
+#
+# Advisory: it never blocks the PR (the traceability gate is the blocking check).
+# Repo config: vars KETRYX_URL, KETRYX_PROJECT; secrets KETRYX_API_KEY, ANTHROPIC_API_KEY.
+
+on:
+  pull_request:
+    types: [opened, synchronize, reopened]
+
+concurrency:
+  group: ketryx-change-impact-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  impact:
+    name: Change impact assessment
+    runs-on: ubuntu-latest
+    continue-on-error: true
+    permissions:
+      contents: read
+      pull-requests: write
+      issues: write
+      id-token: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Claude change-impact assessment (Ketryx MCP)
+        uses: anthropics/claude-code-action@v1
+        env:
+          # Expanded into .github/mcp-config.json at runtime by Claude Code.
+          KETRYX_URL: ${{ vars.KETRYX_URL }}
+          KETRYX_API_KEY: ${{ secrets.KETRYX_API_KEY }}
+          GH_TOKEN: ${{ github.token }}
+        with:
+          anthropic_api_key: ${{ secrets.ANTHROPIC_API_KEY }}
+          prompt: |
+            You are the validation (CSV) reviewer performing a GxP change-impact
+            assessment of pull request #${{ github.event.pull_request.number }} in
+            ${{ github.repository }}: the Personalized Medicine Orchestration Engine
+            (PMOE), a GxP computerized system (GAMP 5 software category 5, custom
+            application) validated under CSV using FDA Computer Software Assurance
+            (CSA): assurance effort is scaled to each requirement's GxP impact.
+            Applicable controls include 21 CFR Part 11 (audit trails, electronic
+            signatures) and ALCOA+ data integrity.
+
+            GxP scope: src/** (engine logic), tests/** (automated verification),
+            specs/** (software item specifications). Everything else (CI config,
+            README, scripts, change-notes) is non-GxP.
+
+            How the system is modelled in Ketryx project `${{ vars.KETRYX_PROJECT }}`
+            on ${{ vars.KETRYX_URL }}:
+            - Use cases (Requirement, type User) are parents of functional
+              requirements (Requirement, type Functional; Jira keys PMOE-###).
+              Each functional requirement states its GxP impact (High / Medium /
+              Low) and its CSA assurance activity (scripted, unscripted, ad hoc
+              testing, or vendor evidence).
+            - GxP baseline requirements (Requirement, type Regulatory) cover the
+              GAMP 5 / Part 11 / ALCOA+ expectations (audit trail, e-signatures,
+              change control, traceability, interface verification).
+            - Specs (Software Item Spec, git items in specs/*.md) FULFILL
+              functional requirements. Functions in src/ carry `@itemId`,
+              `@itemFulfills`, `@itemHasParent` JSDoc tags.
+            - Test cases (manual OQ / exploratory / ad hoc) TEST functional
+              requirements; automated Jest tests carry `@tests:` tags in their
+              names and report to Ketryx from CI.
+            - Risks are controlled by functional requirements
+              (IS_RISK_CONTROLLED_BY). Anomalies (defects) and Change Requests
+              also live in Ketryx.
+
+            Use the Ketryx MCP tools (mcp__ketryx__*): hybrid_search_items,
+            get_item_records (include relationships), resolve_references - scoped
+            to that project.
+
+            Steps:
+            1. Read the diff (`gh pr diff ${{ github.event.pull_request.number }}`)
+               and the PR title and body (`gh pr view ${{ github.event.pull_request.number }} --json title,body,commits`).
+               Note any change request or anomaly the PR references, including in
+               a change-notes/*.md file in the diff.
+            2. List the GxP files touched and, for each, the Ketryx items the
+               changed code belongs to (from its tags).
+            3. In Ketryx, walk ONE hop up (functional requirements fulfilled, their
+               use case, risks they control, GxP baseline requirements involved)
+               and ONE hop down (test cases and automated tests verifying them).
+               Also find items whose TEXT states a value or behavior this diff
+               changes (a time window, a buffer, a threshold, a confirmation or
+               signature rule) even if they are not tagged - those are stale
+               acceptance criteria, test steps or expected results.
+            4. Decide the GxP impact of the change:
+               - HIGH if it changes behavior stated by a High-impact functional
+                 requirement, a risk control, an e-signature or audit-trail
+                 control, or a manual OQ test's expected result.
+               - MEDIUM if it changes behavior of a Medium-impact requirement only.
+               - LOW if non-GxP, or GxP but non-behavioral (comments, formatting,
+                 test-only additions that change no expected result).
+               When unsure, choose the higher level.
+            5. Post ONE comment. First look for an existing comment that starts with
+               `<!-- ketryx-change-impact -->` (`gh pr view ${{ github.event.pull_request.number }} --json comments`);
+               write the body to a file and post it with
+               `gh pr comment ${{ github.event.pull_request.number }} --body-file <file>`
+               (use `--edit-last` only if your own previous comment is the latest).
+               The body MUST start with the line `<!-- ketryx-change-impact -->`, then:
+               - `## Change impact: HIGH GxP impact`, `MEDIUM GxP impact` or `LOW GxP impact`
+               - **What changed** - 2-3 bullets in plain language (behavior, not code)
+               - **Impacted functional requirements** - table: Requirement |
+                 GxP impact | Why impacted | Action (update acceptance criteria and
+                 re-approve / re-verify only / no change)
+               - **Impacted test cases** - table: Test case | Type (manual OQ,
+                 exploratory, ad hoc, automated) | Why impacted | Action (update
+                 steps or expected result / re-execute / no change)
+               - **Risks** - risks whose controls are touched, and whether the risk
+                 assessment should be revisited
+               - **Data integrity and Part 11** - effect on audit trails,
+                 e-signatures and ALCOA+ (say "none" if none)
+               - **Risk-based testing (CSA)** - for each impacted requirement, the
+                 assurance activity its GxP impact calls for, the automated tests
+                 to re-run, and any changed behavior that NO test covers
+               - **Validation documents to regenerate** - e.g. Requirements
+                 Traceability Matrix, Validation Summary Report, test protocols;
+                 the CSV Validation Plan only if scope or the risk approach
+                 changes. List only documents the impacted items appear in.
+               - **Change request** - HIGH or MEDIUM: if the PR references a change
+                 request, say it is linked and list any impacted item above that
+                 the change request does not yet name; otherwise "Open a change
+                 request in Ketryx naming the impacted items and get it approved
+                 before merge." LOW: "No change request needed; standard review."
+               Be specific and concise. Use Ketryx item titles and ids exactly as
+               returned. Never invent item ids - if Ketryx does not return an
+               item, say "not found in Ketryx".
+
+            Assess only what this PR changes. Do not modify files.
+          claude_args: |
+            --mcp-config .github/mcp-config.json
+            --model sonnet
+            --max-turns 40
+            --allowedTools "mcp__ketryx__*,Bash(gh pr diff:*),Bash(gh pr view:*),Bash(gh pr comment:*),Write,Read,Grep,Glob"

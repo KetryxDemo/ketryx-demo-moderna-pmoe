@@ -1,0 +1,124 @@
+name: Ketryx traceability gate
+
+# Blocking pull-request gate for the PMOE engine (GxP computerized system).
+# Every GxP change must trace to a functional requirement and be verified by a
+# test BEFORE it merges - the GAMP 5 requirements-to-test traceability that
+# Ketryx enforces at release time, moved left to the pull request.
+#
+#   Stage 1 (static)  .github/scripts/trace-gate.mjs lints every GxP file the PR
+#                     touches (src/, specs/, tests/) for Ketryx trace tags and
+#                     resolvable targets (no unfilled {{ID}} placeholders).
+#   Stage 2 (Ketryx)  a HIDDEN Ketryx version pinned to the PR head commit is
+#                     read back to prove each touched item landed with an
+#                     upstream trace to a functional requirement and test
+#                     coverage. The version is deleted when the PR closes.
+#
+# Result: a required check plus one sticky PR comment listing every gap and the
+# exact fix. Repo config: vars KETRYX_URL, KETRYX_PROJECT; secret KETRYX_API_KEY.
+
+on:
+  pull_request:
+    types: [opened, synchronize, reopened, closed]
+
+concurrency:
+  group: ketryx-trace-gate-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+  pull-requests: write
+  issues: write
+
+jobs:
+  gate:
+    name: Traceability gate
+    if: github.event.action != 'closed'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Collect changed files
+        id: diff
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        run: |
+          {
+            echo 'files<<KXEOF'
+            git diff --name-only --diff-filter=ACMR "$BASE_SHA" "$HEAD_SHA"
+            echo 'KXEOF'
+          } >> "$GITHUB_OUTPUT"
+
+      - name: Pin a hidden Ketryx version to the PR head commit
+        id: version
+        env:
+          KETRYX_URL: ${{ vars.KETRYX_URL }}
+          PROJECT: ${{ vars.KETRYX_PROJECT }}
+          API_KEY: ${{ secrets.KETRYX_API_KEY }}
+          PR: ${{ github.event.pull_request.number }}
+          SHA: ${{ github.event.pull_request.head.sha }}
+          REPO_URL: https://github.com/${{ github.repository }}
+        run: |
+          base="${KETRYX_URL%/}"
+          response=$(curl -sS -X POST "$base/api/v1/projects/$PROJECT/versions?idempotentKey=pr-$PR-$SHA" \
+            -H "Authorization: Bearer $API_KEY" -H "Content-Type: application/json" \
+            -d "$(jq -n --arg name "PR-$PR-${SHA:0:7}" --arg url "$REPO_URL" --arg sha "$SHA" \
+                 '{name: $name, visibility: "HIDDEN", repositorySettings: [{url: $url, releaseRefPattern: $sha}]}')")
+          id=$(echo "$response" | jq -r '.id // empty')
+          [ -z "$id" ] && echo "::warning::Could not pin a hidden Ketryx version: $response"
+          echo "id=$id" >> "$GITHUB_OUTPUT"
+
+      - name: Run traceability gate
+        id: gate
+        env:
+          KETRYX_URL: ${{ vars.KETRYX_URL }}
+          KETRYX_PROJECT: ${{ vars.KETRYX_PROJECT }}
+          KETRYX_API_KEY: ${{ secrets.KETRYX_API_KEY }}
+          KETRYX_VERSION_ID: ${{ steps.version.outputs.id }}
+          CHANGED_FILES: ${{ steps.diff.outputs.files }}
+          GATE_REPORT: trace-gate-report.md
+        run: node .github/scripts/trace-gate.mjs
+
+      - name: Post or update the gate comment
+        if: always() && hashFiles('trace-gate-report.md') != ''
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR: ${{ github.event.pull_request.number }}
+        run: |
+          cat trace-gate-report.md >> "$GITHUB_STEP_SUMMARY"
+          existing=$(gh api "repos/${{ github.repository }}/issues/$PR/comments" --paginate \
+            --jq '.[] | select(.body | startswith("<!-- ketryx-trace-gate -->")) | .id' | tail -1)
+          if [ -n "$existing" ]; then
+            gh api -X PATCH "repos/${{ github.repository }}/issues/comments/$existing" -F body=@trace-gate-report.md >/dev/null
+          else
+            gh pr comment "$PR" --body-file trace-gate-report.md
+          fi
+
+  cleanup:
+    name: Delete the PR-pinned Ketryx version
+    if: github.event.action == 'closed'
+    runs-on: ubuntu-latest
+    steps:
+      - env:
+          KETRYX_URL: ${{ vars.KETRYX_URL }}
+          PROJECT: ${{ vars.KETRYX_PROJECT }}
+          API_KEY: ${{ secrets.KETRYX_API_KEY }}
+          PR: ${{ github.event.pull_request.number }}
+          SHA: ${{ github.event.pull_request.head.sha }}
+          REPO_URL: https://github.com/${{ github.repository }}
+        run: |
+          base="${KETRYX_URL%/}"
+          # Re-POSTing the same idempotentKey returns the existing version id.
+          id=$(curl -sS -X POST "$base/api/v1/projects/$PROJECT/versions?idempotentKey=pr-$PR-$SHA" \
+            -H "Authorization: Bearer $API_KEY" -H "Content-Type: application/json" \
+            -d "$(jq -n --arg name "PR-$PR-${SHA:0:7}" --arg url "$REPO_URL" --arg sha "$SHA" \
+                 '{name: $name, visibility: "HIDDEN", repositorySettings: [{url: $url, releaseRefPattern: $sha}]}')" | jq -r '.id // empty')
+          [ -z "$id" ] && { echo "::notice::No pinned version to delete."; exit 0; }
+          curl -sS -o /dev/null -w "Deleted $id: HTTP %{http_code}\n" -X DELETE \
+            "$base/api/v1/projects/$PROJECT/versions/$id" -H "Authorization: Bearer $API_KEY"

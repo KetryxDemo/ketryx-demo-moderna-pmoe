@@ -1,0 +1,113 @@
+name: Claude PR Review (Ketryx context)
+
+# On-demand code review of a pull request with Claude Code, pulling context from
+# the Ketryx MCP server so the review can reason about the functional
+# requirements, risks and test cases the changed code traces to.
+#
+# Repo config: vars KETRYX_URL, KETRYX_PROJECT; secrets KETRYX_API_KEY, ANTHROPIC_API_KEY.
+
+on:
+  # On demand only: add the `claude-review` label to a PR. The Ketryx
+  # traceability gate and change-impact workflows run on every PR.
+  pull_request:
+    types: [labeled]
+
+# One review per PR; cancel an in-flight review when new commits are pushed.
+concurrency:
+  group: claude-review-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  review:
+    if: github.event.label.name == 'claude-review'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read         # read the repo + diff
+      pull-requests: write    # post the review comment
+      issues: write           # PR comments use the issues API
+      id-token: write         # OIDC, used by the action
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0       # full history so the agent can diff accurately
+
+      - name: Claude review
+        uses: anthropics/claude-code-action@v1
+        env:
+          # Expanded into .github/mcp-config.json at runtime by Claude Code.
+          KETRYX_URL: ${{ vars.KETRYX_URL }}
+          KETRYX_API_KEY: ${{ secrets.KETRYX_API_KEY }}
+          # Lets the `gh` CLI authenticate inside the agent's Bash tool.
+          GH_TOKEN: ${{ github.token }}
+        with:
+          anthropic_api_key: ${{ secrets.ANTHROPIC_API_KEY }}
+          prompt: |
+            You are reviewing pull request #${{ github.event.pull_request.number }}
+            in ${{ github.repository }}: the Personalized Medicine Orchestration
+            Engine (PMOE), a GxP computerized system (GAMP 5 category 5) validated
+            under CSV with a risk-based CSA approach. 21 CFR Part 11 and ALCOA+
+            apply to its records and signatures.
+
+            This repo uses Ketryx git-based traceability:
+            - specs/*.md are Software Item Specs with `itemId` and `itemFulfills`
+              front matter pointing at functional requirements (Jira PMOE-### or
+              Ketryx KXITM... ids).
+            - Functions in src/ carry `@itemId`, `@itemFulfills` and
+              `@itemHasParent` JSDoc tags; store factories and test doubles are
+              marked `@nonRegulated`.
+            - Jest tests in tests/ carry `@tests:<id>` tags in their names.
+
+            The Ketryx project for this repo is `${{ vars.KETRYX_PROJECT }}` on
+            ${{ vars.KETRYX_URL }}. You have a Ketryx MCP server available (tools
+            prefixed `mcp__ketryx__`) - use it for context.
+
+            Steps:
+            1. Read the PR diff: `gh pr diff ${{ github.event.pull_request.number }}`.
+            2. Identify the Ketryx item references in the changed lines and files
+               (tags and front matter above).
+            3. For each referenced item, use the Ketryx MCP (e.g.
+               mcp__ketryx__hybrid_search_items, mcp__ketryx__get_item_records,
+               mcp__ketryx__resolve_references) to fetch its title, description,
+               acceptance criteria, GxP impact and assurance activity. Scope
+               searches to project ${{ vars.KETRYX_PROJECT }}.
+            4. Review the change for:
+               - Correctness and code quality
+               - Test coverage - are new or changed behaviors tested, and are the
+                 tests tagged? For High GxP impact requirements, is the behavior
+                 covered at the depth CSA calls for?
+               - Requirement coverage - does the code fully satisfy the linked
+                 functional requirement? Call out where the change misses part of
+                 a requirement, only partially implements it, or adds behavior no
+                 requirement backs.
+               - Data integrity and Part 11 - audit trail entries, UTC
+                 timestamps, attributability, e-signature linking, records that
+                 can be edited or deleted when they should not be.
+               - Traceability integrity - flag anything that BREAKS traceability:
+                 * new or changed code missing its Ketryx tag
+                 * removed, renamed or edited tags that orphan a tracked item or
+                   point it at the wrong code
+                 * a tag pointing at an item that does not match the change, or
+                   an id that does not resolve in Ketryx
+                 * deleted tested or traced code without updating linked items
+            5. Ketryx enforces traceability and approvals as release gates for
+               the validated system: a missing requirement or broken trace BLOCKS
+               the release. Label those findings release blockers and state
+               exactly what must be fixed.
+            6. Post ONE consolidated review comment with:
+               `gh pr comment ${{ github.event.pull_request.number }} --body-file <file>`
+               Structure it as:
+               - **Summary** (1-2 sentences)
+               - **Release-blocking issues** - missing or partial requirements and
+                 broken traceability (say "none" if none)
+               - **Other findings** grouped by severity (Warning / Nit)
+               - **Traceability** - a short table of referenced Ketryx items and
+                 whether the change aligns with each
+               Keep it concise and actionable. If the PR looks good, say so.
+
+            Only review what changed in this PR. Do not modify any files.
+          claude_args: |
+            --mcp-config .github/mcp-config.json
+            --model sonnet
+            --max-turns 25
+            --allowedTools "mcp__ketryx__*,Bash(gh pr diff:*),Bash(gh pr view:*),Bash(gh pr comment:*),Write,Read,Grep,Glob"

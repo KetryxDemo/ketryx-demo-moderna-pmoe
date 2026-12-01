@@ -1,0 +1,11 @@
+{
+  "mcpServers": {
+    "ketryx": {
+      "type": "http",
+      "url": "${KETRYX_URL:-https://demo.ketryx.com}/api/mcp",
+      "headers": {
+        "Authorization": "Bearer ${KETRYX_API_KEY}"
+      }
+    }
+  }
+}
