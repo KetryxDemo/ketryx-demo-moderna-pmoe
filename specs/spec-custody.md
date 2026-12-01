@@ -2,7 +2,7 @@
 itemId: spec-custody
 itemType: Software Item Spec
 itemTitle: Custody service - chain of identity check and custody log
-itemFulfills: {{FR-02}},{{FR-03}}
+itemFulfills: PMOE-8,PMOE-9
 ---
 
 # Custody service - chain of identity check and custody log

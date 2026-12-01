@@ -7,7 +7,7 @@ const tumor = 'VCF tumor variants ...';
 const normal = 'VCF germline variants ...';
 const manifest = { 'tumor.vcf': sha(tumor), 'normal.vcf': sha(normal) };
 
-describe('Sequencing file integrity is verified on receipt @tests:{{FR-04}} @tests:spec-sequencing-intake', () => {
+describe('Sequencing file integrity is verified on receipt @tests:PMOE-10 @tests:spec-sequencing-intake', () => {
   it('accepts a file whose sha256 matches the manifest', () => {
     const store = createSequencingStore();
     openSequencingOrder(store, 'ORD-1', 'TX-000001-8');
@@ -40,7 +40,7 @@ describe('Sequencing file integrity is verified on receipt @tests:{{FR-04}} @tes
   });
 });
 
-describe('Order is held until tumor and normal results are both accepted @tests:{{FR-05}} @tests:spec-sequencing-intake', () => {
+describe('Order is held until tumor and normal results are both accepted @tests:PMOE-11 @tests:spec-sequencing-intake', () => {
   it('stays on hold with only the tumor result, and is released when the normal result is accepted', () => {
     const store = createSequencingStore();
     openSequencingOrder(store, 'ORD-1', 'TX-000001-8');

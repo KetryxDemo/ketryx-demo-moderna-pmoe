@@ -2,7 +2,7 @@
 itemId: spec-sequencing-intake
 itemType: Software Item Spec
 itemTitle: Sequencing intake - file integrity check and order hold
-itemFulfills: {{FR-04}},{{FR-05}}
+itemFulfills: PMOE-10,PMOE-11
 ---
 
 # Sequencing intake - file integrity check and order hold

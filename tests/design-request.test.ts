@@ -12,7 +12,7 @@ import { directory, T0 } from './fixtures';
 const content: DesignContent = { therapyId: 'TX-000001-8', constructId: 'CON-77', designVersion: '1.0', neoantigenCount: 34 };
 const approver = { userId: 'dapprover', credential: 'design-pass-1' };
 
-describe('Design release requires an approver e-signature @tests:{{FR-06}} @tests:spec-design-request', () => {
+describe('Design release requires an approver e-signature @tests:PMOE-12 @tests:spec-design-request', () => {
   it('is not releasable to manufacturing as a draft', () => {
     const store = createDesignStore();
     const draft = createDesignRequest(store, content);
@@ -43,7 +43,7 @@ describe('Design release requires an approver e-signature @tests:{{FR-06}} @test
   });
 });
 
-describe('Approved design requests cannot be edited @tests:{{FR-07}} @tests:spec-design-request', () => {
+describe('Approved design requests cannot be edited @tests:PMOE-13 @tests:spec-design-request', () => {
   it('leaves the approved request unchanged and creates a new draft revision on edit', () => {
     const store = createDesignStore();
     const draft = createDesignRequest(store, content);

@@ -54,7 +54,7 @@ export function createSequencingStore(): SequencingStore {
  *
  * @itemId:code-open-sequencing-order
  * @itemTitle:"openSequencingOrder (TypeScript)"
- * @itemFulfills:{{FR-05}}
+ * @itemFulfills:PMOE-11
  * @itemHasParent:spec-sequencing-intake
  */
 export function openSequencingOrder(store: SequencingStore, orderId: string, therapyId: string): SequencingOrder {
@@ -69,7 +69,7 @@ export function openSequencingOrder(store: SequencingStore, orderId: string, the
  *
  * @itemId:code-verify-checksum
  * @itemTitle:"verifyChecksum (TypeScript)"
- * @itemFulfills:{{FR-04}}
+ * @itemFulfills:PMOE-10
  * @itemHasParent:spec-sequencing-intake
  */
 export function verifyChecksum(content: string | Buffer, expectedSha256: string | undefined): boolean {
@@ -85,7 +85,7 @@ export function verifyChecksum(content: string | Buffer, expectedSha256: string 
  *
  * @itemId:code-receive-result-file
  * @itemTitle:"receiveResultFile (TypeScript)"
- * @itemFulfills:{{FR-04}},{{FR-05}}
+ * @itemFulfills:PMOE-10,PMOE-11
  * @itemHasParent:spec-sequencing-intake
  */
 export function receiveResultFile(store: SequencingStore, file: ResultFile, manifest: Manifest, now: Date): IntakeResult {

@@ -2,7 +2,7 @@
 itemId: spec-scheduler
 itemType: Software Item Spec
 itemTitle: AI batch scheduler - slot proposal, planner confirmation and decision log
-itemFulfills: {{FR-08}},{{FR-09}},{{FR-10}}
+itemFulfills: PMOE-14,PMOE-15,PMOE-16
 ---
 
 # AI batch scheduler - slot proposal, planner confirmation and decision log

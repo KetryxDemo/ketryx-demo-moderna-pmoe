@@ -13,7 +13,7 @@
 //   - tests/**/*.test.ts   at least one @tests: tag
 //   and every trace target must resolve: an itemId defined in this repo, a Jira
 //   key (PMOE-12) or a Ketryx item id (KXITM...). An unfilled id placeholder
-//   such as {{FR-08}} is a blocker: run scripts/fill-ids.mjs.
+//   such as PMOE-14 is a blocker: run scripts/fill-ids.mjs.
 //
 // Stage 2 (Ketryx-verified) - read the records Ketryx holds for a HIDDEN version
 // pinned to the PR head commit and confirm every touched item landed with an

@@ -117,7 +117,7 @@ export function createSchedulerStore(): SchedulerStore {
  *
  * @itemId:code-propose-slot
  * @itemTitle:"proposeSlot (TypeScript)"
- * @itemFulfills:{{FR-08}}
+ * @itemFulfills:PMOE-14
  * @itemHasParent:spec-scheduler
  */
 export function proposeSlot(store: SchedulerStore, order: BatchOrder, snapshot: CapacitySnapshot): SlotProposal {
@@ -158,7 +158,7 @@ export function proposeSlot(store: SchedulerStore, order: BatchOrder, snapshot: 
  *
  * @itemId:code-confirm-proposal
  * @itemTitle:"confirmProposal (TypeScript)"
- * @itemFulfills:{{FR-09}},{{FR-10}}
+ * @itemFulfills:PMOE-15,PMOE-16
  * @itemHasParent:spec-scheduler
  */
 export function confirmProposal(
@@ -197,7 +197,7 @@ export function confirmProposal(
  *
  * @itemId:code-book-slot
  * @itemTitle:"bookSlot (TypeScript)"
- * @itemFulfills:{{FR-09}}
+ * @itemFulfills:PMOE-15
  * @itemHasParent:spec-scheduler
  */
 export function bookSlot(store: SchedulerStore, proposalId: string, slotId: string, plannerId: string, now: Date): Booking {
@@ -223,7 +223,7 @@ export function bookSlot(store: SchedulerStore, proposalId: string, slotId: stri
  *
  * @itemId:code-get-decision-log
  * @itemTitle:"getDecisionLog (TypeScript)"
- * @itemFulfills:{{FR-10}}
+ * @itemFulfills:PMOE-16
  * @itemHasParent:spec-scheduler
  */
 export function getDecisionLog(store: SchedulerStore): readonly DecisionLogEntry[] {

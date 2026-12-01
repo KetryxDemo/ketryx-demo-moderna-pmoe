@@ -62,7 +62,7 @@ export function createHandoffStore(): HandoffStore {
  *
  * @itemId:code-mes-idempotency-key
  * @itemTitle:"mesIdempotencyKey (TypeScript)"
- * @itemFulfills:{{FR-11}}
+ * @itemFulfills:PMOE-17
  * @itemHasParent:spec-mes-handoff
  */
 export function mesIdempotencyKey(batch: BatchHandoff): string {
@@ -75,7 +75,7 @@ export function mesIdempotencyKey(batch: BatchHandoff): string {
  *
  * @itemId:code-send-batch-to-mes
  * @itemTitle:"sendBatchToMes (TypeScript)"
- * @itemFulfills:{{FR-11}}
+ * @itemFulfills:PMOE-17
  * @itemHasParent:spec-mes-handoff
  */
 export function sendBatchToMes(
@@ -110,7 +110,7 @@ export function sendBatchToMes(
  *
  * @itemId:code-reconcile-mes-status
  * @itemTitle:"reconcileMesStatus (TypeScript)"
- * @itemFulfills:{{FR-12}}
+ * @itemFulfills:PMOE-18
  * @itemHasParent:spec-mes-handoff
  */
 export function reconcileMesStatus(

@@ -3,7 +3,7 @@ import { at, iso } from './fixtures';
 
 const batch = { batchId: 'B-1', bookingId: 'BK-00001', therapyId: 'TX-000001-8', slotId: 'S-B' };
 
-describe('Confirmed batches are sent to MES exactly once @tests:{{FR-11}} @tests:spec-mes-handoff', () => {
+describe('Confirmed batches are sent to MES exactly once @tests:PMOE-17 @tests:spec-mes-handoff', () => {
   it('creates exactly one MES order when the acknowledgement is lost and the engine retries', () => {
     const store = createHandoffStore();
     const mes = createInMemoryMes({ dropAckAfterReceive: 1 });
@@ -37,7 +37,7 @@ describe('Confirmed batches are sent to MES exactly once @tests:{{FR-11}} @tests
   });
 });
 
-describe('Batch record status is reconciled from MES @tests:{{FR-12}} @tests:spec-mes-handoff', () => {
+describe('Batch record status is reconciled from MES @tests:PMOE-18 @tests:spec-mes-handoff', () => {
   it('applies MES events in time order and ignores stale ones', () => {
     const store = createHandoffStore();
     sendBatchToMes(store, createInMemoryMes().client, batch, at(0));

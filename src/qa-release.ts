@@ -71,7 +71,7 @@ export function createReleaseStore(): ReleaseStore {
  *
  * @itemId:code-record-disposition
  * @itemTitle:"recordDisposition (TypeScript)"
- * @itemFulfills:{{FR-14}}
+ * @itemFulfills:PMOE-20
  * @itemHasParent:spec-qa-release
  */
 export function recordDisposition(
@@ -107,7 +107,7 @@ export function recordDisposition(
  *
  * @itemId:code-current-disposition
  * @itemTitle:"currentDisposition (TypeScript)"
- * @itemFulfills:{{FR-13}},{{FR-14}}
+ * @itemFulfills:PMOE-19,PMOE-20
  * @itemHasParent:spec-qa-release
  */
 export function currentDisposition(store: ReleaseStore, batchId: string): DispositionRecord | undefined {
@@ -123,7 +123,7 @@ export function currentDisposition(store: ReleaseStore, batchId: string): Dispos
  *
  * @itemId:code-create-shipment
  * @itemTitle:"createShipment (TypeScript)"
- * @itemFulfills:{{FR-13}}
+ * @itemFulfills:PMOE-19
  * @itemHasParent:spec-qa-release
  */
 export function createShipment(
@@ -157,7 +157,7 @@ export function createShipment(
  *
  * @itemId:code-check-dose-timing
  * @itemTitle:"checkDoseTiming (TypeScript)"
- * @itemFulfills:{{FR-15}}
+ * @itemFulfills:PMOE-21
  * @itemHasParent:spec-qa-release
  */
 export function checkDoseTiming(shipment: Shipment, doseWindow: { start: string; end: string }): SiteAlert | null {

@@ -35,7 +35,7 @@ const capacity = snapshot([
   ['S-E', 32],
 ]);
 
-describe('AI scheduler proposes a batch slot within the target dose window @tests:{{FR-08}} @tests:spec-scheduler', () => {
+describe('AI scheduler proposes a batch slot within the target dose window @tests:PMOE-14 @tests:spec-scheduler', () => {
   it('proposes the earliest available slot whose expected release is inside the window', () => {
     const p = proposeSlot(createSchedulerStore(), order, capacity);
     expect(p.status).toBe('PROPOSED');
@@ -67,7 +67,7 @@ describe('AI scheduler proposes a batch slot within the target dose window @test
   });
 });
 
-describe('Planner confirms every AI proposal before booking @tests:{{FR-09}} @tests:spec-scheduler', () => {
+describe('Planner confirms every AI proposal before booking @tests:PMOE-15 @tests:spec-scheduler', () => {
   it('refuses to book a slot from an unconfirmed AI proposal', () => {
     const store = createSchedulerStore();
     const p = proposeSlot(store, order, capacity);
@@ -111,7 +111,7 @@ describe('Planner confirms every AI proposal before booking @tests:{{FR-09}} @te
   });
 });
 
-describe('Scheduler model version and planner decision are logged @tests:{{FR-10}} @tests:spec-scheduler', () => {
+describe('Scheduler model version and planner decision are logged @tests:PMOE-16 @tests:spec-scheduler', () => {
   it('logs model version, snapshot, proposal and planner decision for every booking', () => {
     const store = createSchedulerStore();
     const p = proposeSlot(store, order, capacity);

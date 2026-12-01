@@ -2,7 +2,7 @@
 itemId: spec-enrollment
 itemType: Software Item Spec
 itemTitle: Enrollment service - pseudonymous therapy ID
-itemFulfills: {{FR-01}}
+itemFulfills: PMOE-7
 ---
 
 # Enrollment service - pseudonymous therapy ID

@@ -52,7 +52,7 @@ export function createEnrollmentStore(): EnrollmentStore {
  *
  * @itemId:code-enroll-patient
  * @itemTitle:"enrollPatient (TypeScript)"
- * @itemFulfills:{{FR-01}}
+ * @itemFulfills:PMOE-7
  * @itemHasParent:spec-enrollment
  */
 export function enrollPatient(
@@ -80,7 +80,7 @@ export function enrollPatient(
  *
  * @itemId:code-retire-therapy-id
  * @itemTitle:"retireTherapyId (TypeScript)"
- * @itemFulfills:{{FR-01}}
+ * @itemFulfills:PMOE-7
  * @itemHasParent:spec-enrollment
  */
 export function retireTherapyId(store: EnrollmentStore, therapyId: string): void {
@@ -94,7 +94,7 @@ export function retireTherapyId(store: EnrollmentStore, therapyId: string): void
  *
  * @itemId:code-is-well-formed-therapy-id
  * @itemTitle:"isWellFormedTherapyId (TypeScript)"
- * @itemFulfills:{{FR-01}}
+ * @itemFulfills:PMOE-7
  * @itemHasParent:spec-enrollment
  */
 export function isWellFormedTherapyId(therapyId: string): boolean {

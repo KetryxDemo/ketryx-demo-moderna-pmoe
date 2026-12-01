@@ -2,7 +2,7 @@
 itemId: spec-esignature
 itemType: Software Item Spec
 itemTitle: Electronic signature service (21 CFR Part 11)
-itemFulfills: {{FR-06}},{{FR-14}}
+itemFulfills: PMOE-12,PMOE-20
 ---
 
 # Electronic signature service (21 CFR Part 11)

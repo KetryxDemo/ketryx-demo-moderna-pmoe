@@ -3,7 +3,7 @@ import { T0 } from './fixtures';
 
 const patient = (n: number) => ({ fullName: `Test Patient ${n}`, dateOfBirth: '1970-01-01', siteSubjectId: `S-${n}` });
 
-describe('Enrollment assigns a unique pseudonymous therapy ID @tests:{{FR-01}} @tests:spec-enrollment', () => {
+describe('Enrollment assigns a unique pseudonymous therapy ID @tests:PMOE-7 @tests:spec-enrollment', () => {
   it('issues unique therapy IDs for 50 enrollments, and never reissues a retired ID', () => {
     const store = createEnrollmentStore();
     const ids = Array.from({ length: 50 }, (_, i) => enrollPatient(store, { siteId: 'SITE-01', patient: patient(i) }, T0).therapyId);

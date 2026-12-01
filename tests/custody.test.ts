@@ -8,7 +8,7 @@ function setup() {
   return store;
 }
 
-describe('Chain of identity is verified at every sample handoff @tests:{{FR-02}} @tests:spec-custody', () => {
+describe('Chain of identity is verified at every sample handoff @tests:PMOE-8 @tests:spec-custody', () => {
   it('allows a handoff when the scanned therapy ID matches the sample', () => {
     const store = setup();
     const event = recordHandoff(store, { sampleBarcode: 'BC-1001', therapyId: 'TX-000001-8', userId: 'courier7', location: 'Lab receiving' }, at(2));
@@ -38,7 +38,7 @@ describe('Chain of identity is verified at every sample handoff @tests:{{FR-02}}
   });
 });
 
-describe('Custody events are recorded with UTC time and user in an append-only log @tests:{{FR-03}} @tests:spec-custody', () => {
+describe('Custody events are recorded with UTC time and user in an append-only log @tests:PMOE-9 @tests:spec-custody', () => {
   it('records time (UTC), user, location and sample ID for each event', () => {
     const store = setup();
     recordHandoff(store, { sampleBarcode: 'BC-1001', therapyId: 'TX-000001-8', userId: 'courier7', location: 'Lab receiving' }, new Date('2026-03-02T14:30:00-05:00'));

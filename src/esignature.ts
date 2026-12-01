@@ -73,7 +73,7 @@ export function createSignerDirectory(
  *
  * @itemId:code-apply-esignature
  * @itemTitle:"applyESignature (TypeScript)"
- * @itemFulfills:{{FR-06}},{{FR-14}}
+ * @itemFulfills:PMOE-12,PMOE-20
  * @itemHasParent:spec-esignature
  */
 export function applyESignature(directory: SignerDirectory, req: SignatureRequest, now: Date): ESignature {
@@ -101,7 +101,7 @@ export function applyESignature(directory: SignerDirectory, req: SignatureReques
  *
  * @itemId:code-verify-esignature
  * @itemTitle:"verifySignatureLink (TypeScript)"
- * @itemFulfills:{{FR-06}},{{FR-14}}
+ * @itemFulfills:PMOE-12,PMOE-20
  * @itemHasParent:spec-esignature
  */
 export function verifySignatureLink(signature: ESignature, recordId: string, recordContent: unknown): boolean {

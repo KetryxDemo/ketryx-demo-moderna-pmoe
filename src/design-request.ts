@@ -58,7 +58,7 @@ export function createDesignStore(): DesignStore {
  *
  * @itemId:code-create-design-request
  * @itemTitle:"createDesignRequest (TypeScript)"
- * @itemFulfills:{{FR-06}}
+ * @itemFulfills:PMOE-12
  * @itemHasParent:spec-design-request
  */
 export function createDesignRequest(store: DesignStore, content: DesignContent): DesignRequest {
@@ -74,7 +74,7 @@ export function createDesignRequest(store: DesignStore, content: DesignContent):
  *
  * @itemId:code-approve-design-request
  * @itemTitle:"approveDesignRequest (TypeScript)"
- * @itemFulfills:{{FR-06}},{{FR-07}}
+ * @itemFulfills:PMOE-12,PMOE-13
  * @itemHasParent:spec-design-request
  */
 export function approveDesignRequest(
@@ -111,7 +111,7 @@ export function approveDesignRequest(
  *
  * @itemId:code-edit-design-request
  * @itemTitle:"editDesignRequest (TypeScript)"
- * @itemFulfills:{{FR-07}}
+ * @itemFulfills:PMOE-13
  * @itemHasParent:spec-design-request
  */
 export function editDesignRequest(
@@ -146,7 +146,7 @@ export function editDesignRequest(
  *
  * @itemId:code-is-releasable-design
  * @itemTitle:"isReleasableToManufacturing (TypeScript)"
- * @itemFulfills:{{FR-06}},{{FR-07}}
+ * @itemFulfills:PMOE-12,PMOE-13
  * @itemHasParent:spec-design-request
  */
 export function isReleasableToManufacturing(request: DesignRequest): boolean {

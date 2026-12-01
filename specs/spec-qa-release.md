@@ -2,7 +2,7 @@
 itemId: spec-qa-release
 itemType: Software Item Spec
 itemTitle: QA release - disposition e-signature, shipment block and dose timing
-itemFulfills: {{FR-13}},{{FR-14}},{{FR-15}}
+itemFulfills: PMOE-19,PMOE-20,PMOE-21
 ---
 
 # QA release - disposition e-signature, shipment block and dose timing

@@ -2,7 +2,7 @@
 itemId: spec-design-request
 itemType: Software Item Spec
 itemTitle: Design request - version, approval e-signature and lock
-itemFulfills: {{FR-06}},{{FR-07}}
+itemFulfills: PMOE-12,PMOE-13
 ---
 
 # Design request - version, approval e-signature and lock

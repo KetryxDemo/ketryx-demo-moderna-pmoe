@@ -2,7 +2,7 @@
 itemId: spec-mes-handoff
 itemType: Software Item Spec
 itemTitle: MES handoff - idempotent batch send and status reconciliation
-itemFulfills: {{FR-11}},{{FR-12}}
+itemFulfills: PMOE-17,PMOE-18
 ---
 
 # MES handoff - idempotent batch send and status reconciliation

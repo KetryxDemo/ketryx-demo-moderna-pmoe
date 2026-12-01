@@ -55,7 +55,7 @@ export function createCustodyStore(): CustodyStore {
  *
  * @itemId:code-register-sample
  * @itemTitle:"registerSample (TypeScript)"
- * @itemFulfills:{{FR-02}},{{FR-03}}
+ * @itemFulfills:PMOE-8,PMOE-9
  * @itemHasParent:spec-custody
  */
 export function registerSample(
@@ -78,7 +78,7 @@ export function registerSample(
  *
  * @itemId:code-record-handoff
  * @itemTitle:"recordHandoff (TypeScript)"
- * @itemFulfills:{{FR-02}}
+ * @itemFulfills:PMOE-8
  * @itemHasParent:spec-custody
  */
 export function recordHandoff(
@@ -109,7 +109,7 @@ export function recordHandoff(
  *
  * @itemId:code-append-custody-event
  * @itemTitle:"appendCustodyEvent (TypeScript)"
- * @itemFulfills:{{FR-03}}
+ * @itemFulfills:PMOE-9
  * @itemHasParent:spec-custody
  */
 export function appendCustodyEvent(
@@ -130,7 +130,7 @@ export function appendCustodyEvent(
  *
  * @itemId:code-get-custody-log
  * @itemTitle:"getCustodyLog (TypeScript)"
- * @itemFulfills:{{FR-03}}
+ * @itemFulfills:PMOE-9
  * @itemHasParent:spec-custody
  */
 export function getCustodyLog(store: CustodyStore, sampleBarcode?: string): readonly CustodyEvent[] {

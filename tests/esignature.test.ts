@@ -3,7 +3,7 @@ import { directory, T0 } from './fixtures';
 
 const record = { batchId: 'B-1', disposition: 'RELEASED', reason: 'Batch record reviewed' };
 
-describe('Electronic signatures meet 21 CFR Part 11 @tests:{{FR-06}} @tests:{{FR-14}} @tests:spec-esignature', () => {
+describe('Electronic signatures meet 21 CFR Part 11 @tests:PMOE-12 @tests:PMOE-20 @tests:spec-esignature', () => {
   it('shows signer name, date/time (UTC) and meaning, linked to the signed record', () => {
     const sig = applyESignature(directory, { userId: 'qreviewer', credential: 'qa-pass-1', role: 'QA_REVIEWER', meaning: 'Released', recordId: 'B-1#1', recordContent: record }, T0);
     expect(sig).toMatchObject({ signerId: 'qreviewer', signerName: 'Quinn Reviewer', meaning: 'Released', signedAt: '2026-03-02T09:00:00.000Z', recordId: 'B-1#1' });
