@@ -1,0 +1,7 @@
+{
+  "_comment": "Example map for scripts/fill-ids.mjs. Keys are placeholder names; values are Jira keys or Ketryx item ids. Objects like {\"id\": \"KXITM...\", \"jiraKey\": \"PMOE-12\"} (seed/ids.json format) also work.",
+  "FR-01": "PMOE-7",
+  "FR-08": "PMOE-14",
+  "FR-09": "PMOE-15",
+  "AN-2": { "id": "KXITM0000000000000000000000000", "jiraKey": "PMOE-25" }
+}
