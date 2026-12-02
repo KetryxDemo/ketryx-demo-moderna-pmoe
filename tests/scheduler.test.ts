@@ -4,6 +4,7 @@ import {
   CapacitySnapshot,
   confirmProposal,
   createSchedulerStore,
+  DOSE_WINDOW_END_BUFFER_HOURS,
   getDecisionLog,
   proposeSlot,
   SCHEDULER_MODEL_VERSION,
@@ -54,10 +55,18 @@ describe('AI scheduler proposes a batch slot within the target dose window @test
     expect(p.reason).toMatch(/Planner review required/);
   });
 
-  it('accepts a slot whose expected release is on the last day of the window', () => {
-    const p = proposeSlot(createSchedulerStore(), order, snapshot([['S-D', 35]]));
+  it('keeps a 48-hour buffer: does not propose a slot that releases on the last day of the window', () => {
+    expect(DOSE_WINDOW_END_BUFFER_HOURS).toBe(48);
+    const p = proposeSlot(createSchedulerStore(), order, snapshot([['S-D', 35], ['S-F', 34]]));
+    expect(p.status).toBe('FLAGGED');
+    expect(p.slotId).toBeNull();
+  });
+
+  it('proposes a slot that releases exactly 48 hours before the window closes', () => {
+    const p = proposeSlot(createSchedulerStore(), order, snapshot([['S-D', 35], ['S-G', 33]]));
     expect(p.status).toBe('PROPOSED');
-    expect(p.slotId).toBe('S-D');
+    expect(p.slotId).toBe('S-G');
+    expect(p.reason).toMatch(/at least 48 h before it closes/);
   });
 
   it('records the model version and capacity snapshot on every proposal', () => {
