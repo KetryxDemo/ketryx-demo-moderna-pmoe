@@ -1,6 +1,6 @@
 # Scheduler keeps a 48-hour buffer before the end of the dose window
 
-Change request: {{CR-1}} - Tighten the dose-window rule in the AI scheduler
+Change request: PMOE-70 - Tighten the dose-window rule in the AI scheduler
 
 ## What changes
 
@@ -10,9 +10,9 @@ Change request: {{CR-1}} - Tighten the dose-window rule in the AI scheduler
 
 ## Traceability
 
-- Functional requirements: {{FR-08}} (acceptance criterion changes), {{FR-09}} (more proposals reach the planner flagged)
+- Functional requirements: PMOE-14 (acceptance criterion changes), PMOE-15 (more proposals reach the planner flagged)
 - Spec: `spec-scheduler`
-- Automated tests: `tests/scheduler.test.ts` (`@tests:` {{FR-08}})
+- Automated tests: `tests/scheduler.test.ts` (`@tests:` PMOE-14)
 
 ## How it was made
 
