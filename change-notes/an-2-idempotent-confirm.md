@@ -1,7 +1,7 @@
 # Planner confirmation is idempotent (no double booking)
 
-Anomaly: {{AN-2}} - Scheduler retry can book the same slot twice
-Change request: {{CR-2}} - Fix double booking on planner confirm
+Anomaly: PMOE-69 - Scheduler retry can book the same slot twice
+Change request: PMOE-71 - Fix double booking on planner confirm
 
 ## What changes
 
@@ -11,9 +11,9 @@ Change request: {{CR-2}} - Fix double booking on planner confirm
 
 ## Traceability
 
-- Functional requirement: {{FR-09}}
+- Functional requirement: PMOE-15
 - Spec: `spec-scheduler` (behavior 9 added)
-- Regression test: `tests/scheduler.test.ts`, tagged `@tests:` {{AN-2}} and {{FR-09}}
+- Regression test: `tests/scheduler.test.ts`, tagged `@tests:` PMOE-69 and PMOE-15
 
 ## How it was made
 

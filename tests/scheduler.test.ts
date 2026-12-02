@@ -142,7 +142,7 @@ describe('Scheduler model version and planner decision are logged @tests:PMOE-16
   });
 });
 
-describe('Regression: a repeated planner confirmation books only once @tests:{{AN-2}} @tests:{{FR-09}} @tests:spec-scheduler', () => {
+describe('Regression: a repeated planner confirmation books only once @tests:PMOE-69 @tests:PMOE-15 @tests:spec-scheduler', () => {
   it('creates one booking and one log entry when the planner double-clicks Confirm', () => {
     const store = createSchedulerStore();
     const p = proposeSlot(store, order, capacity);
