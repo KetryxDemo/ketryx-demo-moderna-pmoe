@@ -49,6 +49,21 @@ jobs:
           retention-days: 7
           if-no-files-found: error
 
+      - name: Resolve Ketryx version
+        id: kxv
+        # Pushes to main report to the demo version (repo variable KETRYX_DEFAULT_VERSION);
+        # pushes to release/mod/vX report to version X. Pull requests stay unversioned so
+        # unmerged code never replaces a version's results.
+        run: |
+          V=""
+          if [ "${GITHUB_EVENT_NAME}" = "push" ]; then
+            case "${GITHUB_REF_NAME}" in
+              release/mod/v*) V="${GITHUB_REF_NAME#release/mod/v}" ;;
+              main) V="${{ vars.KETRYX_DEFAULT_VERSION }}" ;;
+            esac
+          fi
+          echo "version=${V}" >> "$GITHUB_OUTPUT"
+
       - name: Report test results to Ketryx
         uses: Ketryx/ketryx-github-action@v1
         if: success() || failure()
@@ -58,6 +73,7 @@ jobs:
           api-key: ${{ secrets.KETRYX_API_KEY }}
           commit-sha: ${{ github.event.pull_request.head.sha || github.sha }}
           build-name: ci-jest
+          version: ${{ steps.kxv.outputs.version }}
           test-junit-path: test-results/jest-junit.xml
           coverage-lcov-path: coverage/lcov.info
 
@@ -75,6 +91,21 @@ jobs:
           format: spdx-json
           output-file: sbom.spdx.json
 
+      - name: Resolve Ketryx version
+        id: kxv
+        # Pushes to main report to the demo version (repo variable KETRYX_DEFAULT_VERSION);
+        # pushes to release/mod/vX report to version X. Pull requests stay unversioned so
+        # unmerged code never replaces a version's results.
+        run: |
+          V=""
+          if [ "${GITHUB_EVENT_NAME}" = "push" ]; then
+            case "${GITHUB_REF_NAME}" in
+              release/mod/v*) V="${GITHUB_REF_NAME#release/mod/v}" ;;
+              main) V="${{ vars.KETRYX_DEFAULT_VERSION }}" ;;
+            esac
+          fi
+          echo "version=${V}" >> "$GITHUB_OUTPUT"
+
       - name: Report SPDX SBOM to Ketryx
         uses: Ketryx/ketryx-github-action@v1
         if: success() || failure()
@@ -84,6 +115,7 @@ jobs:
           api-key: ${{ secrets.KETRYX_API_KEY }}
           commit-sha: ${{ github.event.pull_request.head.sha || github.sha }}
           build-name: ci-sbom
+          version: ${{ steps.kxv.outputs.version }}
           spdx-json-path: sbom.spdx.json
 
   # Advisory: shows whether the Ketryx version this commit belongs to is fully
